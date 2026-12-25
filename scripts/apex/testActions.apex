@@ -1,5 +1,5 @@
 CheckOrderAction.Request r = new CheckOrderAction.Request();
-r.orderNumber = 'ORD-1002';
+r.orderNumber = 'ORD-1003';
 List<CheckOrderAction.Result> checkResults =
     CheckOrderAction.checkOrders(new List<CheckOrderAction.Request>{ r });
 System.debug('CHECK: ' + JSON.serialize(checkResults));
