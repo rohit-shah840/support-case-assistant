@@ -6,7 +6,7 @@ List<CreateOrderCaseAction.Result> caseResults =
 System.debug('CASE: ' + JSON.serialize(caseResults));
 
 CheckOrderAction.Request r = new CheckOrderAction.Request();
-r.orderNumber = 'ORD-1003';
+r.orderNumber = 'ORD-1002';
 List<CheckOrderAction.Result> checkResults =
     CheckOrderAction.checkOrders(new List<CheckOrderAction.Request>{ r });
 System.debug('CHECK: ' + JSON.serialize(checkResults));
