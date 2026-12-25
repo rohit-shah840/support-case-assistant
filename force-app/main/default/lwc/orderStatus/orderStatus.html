@@ -1,0 +1,38 @@
+<template>
+    <lightning-card title="Order Status" icon-name="standard:orders">
+        <lightning-button-icon
+            slot="actions"
+            icon-name="utility:refresh"
+            alternative-text="Refresh order status"
+            title="Refresh order status"
+            disabled={isLoading}
+            onclick={handleRefresh}>
+        </lightning-button-icon>
+
+        <div class="slds-var-p-horizontal_medium slds-var-p-bottom_medium content">
+            <template lwc:if={isLoading}>
+                <div class="loading">
+                    <lightning-spinner alternative-text="Checking order status" size="small"></lightning-spinner>
+                </div>
+            </template>
+            <template lwc:elseif={errorMessage}>
+                <p class="slds-text-color_error" role="alert">{errorMessage}</p>
+            </template>
+            <template lwc:elseif={orderFound}>
+                <p class="slds-text-title">Order {result.orderNumber}</p>
+                <p class="slds-var-m-vertical_x-small">
+                    <span class={badgeClass}>{result.status}</span>
+                </p>
+                <p>{result.message}</p>
+                <template lwc:if={result.isProblem}>
+                    <p class="slds-var-m-top_small slds-text-color_error">
+                        This order has a problem. Consider contacting the customer.
+                    </p>
+                </template>
+            </template>
+            <template lwc:elseif={result}>
+                <p>{result.message}</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

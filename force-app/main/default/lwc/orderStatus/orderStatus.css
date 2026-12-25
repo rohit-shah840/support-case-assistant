@@ -1,0 +1,9 @@
+.content {
+    position: relative;
+    min-height: 3rem;
+}
+
+.loading {
+    position: relative;
+    height: 3rem;
+}
