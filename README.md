@@ -1,58 +1,52 @@
-# Salesforce DX Project
+# AI Support Case Assistant
 
-Salesforce DX is a development approach that brings source-driven development, team collaboration, and continuous integration to the Salesforce Platform. Instead of working directly in an org through a web browser, you work with metadata as source files in a local DX project, track changes in version control, and deploy through automated processes.
+An Agentforce agent that checks order status for a customer and opens a support case when an order has a problem. Built on a Salesforce Developer Edition org with dummy data only.
 
-This project template gets you started with the tools and structure you need to build Salesforce applications using source control, scratch orgs, and the Salesforce CLI.
+[Demo video: 2 minutes](LINK_HERE)
 
-## Prerequisites
+## What it does
+1. A customer asks the agent about an order.
+2. The agent calls an Apex action that checks the status through a REST callout.
+3. If the order has a problem (for example Delayed), the agent offers a case. It only creates one after the customer agrees.
+4. A record-triggered Flow routes the new case to the **Order Support** queue with **High** priority.
+5. Support staff see the live order status on the Case page through an LWC.
 
-Before you start, make sure you have:
+## Architecture
+See [docs/architecture.md](https://github.com/rohit-shah840/support-case-assistant/blob/main/doc/architecture.md).
 
-- **Salesforce CLI** - Download from [developer.salesforce.com/tools/salesforcecli](https://developer.salesforce.com/tools/salesforcecli). See [Install Salesforce CLI](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_install_cli.htm) for details.
-- **VS Code with Salesforce Extension Pack** - See [Installation Instructions](https://developer.salesforce.com/docs/platform/sfvscode-extensions/guide/install.html) for details. Includes the Agentforce Vibes extension.
-- **A development org** - Sign up for a free Developer Edition org [here](https://developer.salesforce.com/signup).
-- **Dev Hub enabled** (optional, required to create scratch orgs) - You can enable Dev Hub in your development org under Setup > Dev Hub.  See [Provide Developers Access to Salesforce DX Tools](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_setup_dx_tools.htm).
+## What's inside
+| Piece | Purpose |
+|---|---|
+| `OrderService` | Service layer: one place for the callout, parsing and error handling |
+| `CheckOrderAction` | Invocable action for the agent. Callouts first, then DML |
+| `CreateOrderCaseAction` | Invocable, bulkified, and idempotent (no duplicate open cases) |
+| `OrderActionsTest`, `OrderCaseFlowTest` | `HttpCalloutMock`, failure paths, 200-record bulk tests, `runAs` security tests |
+| LWC `orderStatus` | Live status on the Case page, using `@wire` and an imperative Apex call |
+| Flow `Case_Route_Order_Cases` | Before-save routing: High priority and queue |
+| Permission set `Order_Assistant` | Least-privilege access for the agent user |
+| Named Credential `Order_API` | No hardcoded URLs or secrets in code |
 
-## Project Structure
+## Design decisions
+- **The AI decides, the code acts.** The agent chooses an action. Apex validates input, respects security and prevents duplicates.
+- **Least privilege.** The agent runs as its own user with one permission set. Apex uses `WITH USER_MODE` and `AccessLevel.USER_MODE`.
+- **Callouts before DML.** Avoids the "uncommitted work pending" error.
+- **Idempotent case creation.** If the agent retries, the same open case is returned.
+- **Flow for simple routing, Apex for callouts and logic.** The queue is looked up by API name, not by Id, so it works in any org.
+- **The agent asks before writing.** The subagent instructions require customer consent before creating a case.
 
-Your DX project follows this structure:
+## Testing
+- All Apex tests pass, with [X]% coverage on each class (run `sf apex run test --test-level RunLocalTests --code-coverage`).
+- Covered: success, 404, 500, network failure, bad JSON, blank input, duplicates, 200-record bulk, callout-limit guard, and permission checks.
 
-- **`force-app/main/default/`** - Your metadata source files live in this default package directory. You can configure additional package directories in the `sfdx-project.json` file.
-- **`config/`** - Scratch org definitions and project settings
-- **`scripts/`** - Automation scripts for common tasks
-- **`sfdx-project.json`** - Project manifest that defines package directories, namespace, API version, and other project-level settings
+## Run it in your own org
+1. `sf org login web --alias myOrg`
+2. `sf project deploy start --source-dir force-app`
+3. `sf org assign permset --name Order_Assistant`
+4. `sf data import tree --files data/Order_Request__c.json`
+5. In Setup, check the External Credential principal access, and the Named Credential URL (it points at this repo's `mock-api` folder)
+6. Create the agent by following [docs/agent-setup.md](docs/agent-setup.md)
 
-See [Salesforce DX Project Configuration](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_ws_config.htm).
-
-## Get Started
-
-Ready to start developing? The [Get Started with Salesforce DX](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_get_started_dx.htm) guide walks you through your first project, from creating a scratch org to creating a simple Apex class or LWC to deploying your code to a sandbox.
-
-## Common Salesforce CLI Commands
-
-Here are common CLI commands that you'll use the most:
-
-- `sf org login web`: Authorize an org
-- `sf org open`: Open your org in a browser
-- `sf org create scratch`: Create a scratch org
-- `sf project deploy start`: Deploy metadata to your org
-- `sf project retrieve start`: Retrieve metadata from your org
-- `sf template generate <artifact>`: Scaffold new components, such as Apex classes and triggers, LWC components, Lightning apps, and more
-- `sf apex <command>`: Run Apex tests, run anonymous Apex blocks, and view logs
-- `sf data <command>`: Work with test data
-- `sf alias <command>`: Manage org aliases
-- `sf config <command>`: Configure CLI settings
-
-## Use Agentforce Vibes to Build Lightning Apps
-
-Transform your ideas into custom Lightning apps that extend CRM workflows directly in Lightning Experience. Through natural conversations with Agentforce Vibes, implement custom objects and fields, complex business logic, and dynamic UI components. See [Build a Lightning App Using Agentforce Vibes](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/lexapp-overview.html).
-
-## Additional Resources
-
-- [Agentforce Vibes Developer Guide](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/einstein-overview.html)
-- [Salesforce CLI Installation Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_intro.htm)
-- [Salesforce DX Developer Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/)
-- [Salesforce CLI Command Reference](https://developer.salesforce.com/docs/atlas.en-us.sfdx_cli_reference.meta/sfdx_cli_reference/)
-- [Salesforce CLI Plugin Development Guide](https://developer.salesforce.com/docs/platform/salesforce-cli-plugin/guide/conceptual-overview.html)
-- [Salesforce VS Code Extensions Documentation](https://developer.salesforce.com/tools/vscode/)
-
+## Known limitations and next steps
+- The agent does not verify customer identity. In production it should verify the customer, check that the order belongs to them, and pass a verified Contact Id into the actions.
+- The order system is a mock (static JSON). Swapping in a real API only changes the Named Credential and authentication settings.
+- No CI pipeline yet. Next step: a GitHub Actions workflow that runs the tests in a scratch org.
