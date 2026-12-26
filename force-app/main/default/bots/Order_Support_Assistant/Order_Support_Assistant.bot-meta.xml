@@ -8,7 +8,7 @@
         <name>Order_Support_Assistant</name>
     </botMlDomain>
     <botSource>None</botSource>
-    <botUser>order_support_assistant@00dgk000004niph1309036354.ext</botUser>
+    <botUser>order_support_assistant@username</botUser>
     <contextVariables>
         <contextVariableMappings>
             <SObjectType>MessagingSession</SObjectType>
