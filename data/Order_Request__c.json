@@ -1,0 +1,7 @@
+{
+  "records": [
+    {"attributes": {"type": "Order_Request__c", "referenceId": "OR1"}, "Order_Number__c": "ORD-1001", "Status__c": "Shipped"},
+    {"attributes": {"type": "Order_Request__c", "referenceId": "OR2"}, "Order_Number__c": "ORD-1002", "Status__c": "Delayed"},
+    {"attributes": {"type": "Order_Request__c", "referenceId": "OR3"}, "Order_Number__c": "ORD-1003", "Status__c": "Delivered"}
+  ]
+}
